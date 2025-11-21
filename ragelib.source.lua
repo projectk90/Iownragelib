@@ -18,6 +18,7 @@ local Settings = {
         Enabled = false,
         Keybind = "Q",
         TeamCheck = true,
+        WallCheck = true,
         Distance = 500,
         FOV = 1000,
         Prediction = 0.13
@@ -64,6 +65,14 @@ local DragStart, StartPos
 local CurrentTheme = Themes.Red
 local ESPColor = Color3.fromRGB(255, 50, 50)
 local CurrentTab = "Aimer"
+
+-- Add this to the "Aimbot Functions" section:
+
+function RageLib:ToggleWallCheck()
+    Settings.AimBot.WallCheck = not Settings.AimBot.WallCheck
+    print("RageLib: Wall Check", Settings.AimBot.WallCheck and "enabled" or "disabled")
+    return Settings.AimBot.WallCheck
+end
 
 -- Better Compact UI with Tabs
 function CreateBetterUI(title, icon, theme, espColor)
@@ -306,6 +315,12 @@ function CreateAimerContent()
     local TeamCheckToggle = CreateToggle(Section, "Team Check", Settings.AimBot.TeamCheck, function(value)
         Settings.AimBot.TeamCheck = value
         print("Team Check:", value)
+    end)
+
+    -- ADD THIS NEW TOGGLE:
+    local WallCheckToggle = CreateToggle(Section, "Wall Check", Settings.AimBot.WallCheck, function(value)
+        Settings.AimBot.WallCheck = value
+        print("Wall Check:", value)
     end)
     
     local AimDistanceSlider = CreateSlider(Section, "Aim Distance", 10, 1000, Settings.AimBot.Distance, " studs", function(value)
@@ -807,10 +822,13 @@ function CreateButton(parent, text, callback)
     return Button
 end
 
+
+
 -- RageLib Functions (same as before)
 function RageLib:AimbotSetup(enabled, teamcheck, distance, fov, prediction)
     Settings.AimBot.Enabled = enabled or Settings.AimBot.Enabled
     Settings.AimBot.TeamCheck = teamcheck or Settings.AimBot.TeamCheck
+    Settings.AimBot.WallCheck = wallcheck or Settings.AimBot.WallCheck  -- ADD THIS LINE
     Settings.AimBot.Distance = distance or Settings.AimBot.Distance
     Settings.AimBot.FOV = fov or Settings.AimBot.FOV
     Settings.AimBot.Prediction = prediction or Settings.AimBot.Prediction
@@ -926,7 +944,8 @@ function GetClosestPlayer()
                     continue
                 end
                 
-                if IsBehindWall(player) then
+                -- MODIFY THIS CONDITION:
+                if Settings.AimBot.WallCheck and IsBehindWall(player) then  -- ADD WallCheck condition
                     continue
                 end
                 
